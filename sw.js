@@ -1,13 +1,13 @@
 importScripts('/min-works/push-sw.js?v=save103');
-const CACHE='min-works-plus-standalone-v115';
-const ASSETS=['/min-works/employee-account.js?v=login105','/min-works/employee-account.css?v=login104','/min-works/push-notifications.js?v=save103','/min-works/push-notifications.css?v=save103','/min-works-plus/','/min-works/reader.css?v=design85','/min-works/plus-auth.css?v=design81','/min-works/plus-opening.js?v=design81','/min-works/plus-auth.js?v=mobile115','/min-works/reader.js?v=mobile115','/min-works/device-session.js?v=63','/min-works/plus-icon-design-192.png','/min-works/plus-icon-design-512.png'];
-self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS)).then(()=>self.skipWaiting())));
+const CACHE='min-works-plus-standalone-v117';
+const ASSETS=['/min-works/employee-account.js?v=login105','/min-works/employee-account.css?v=login104','/min-works/push-notifications.js?v=save103','/min-works/push-notifications.css?v=save103','/min-works-plus/','/min-works/reader.css?v=plus117','/min-works/plus-auth.css?v=design81','/min-works/plus-opening.js?v=design81','/min-works/plus-auth.js?v=mobile115','/min-works/reader.js?v=plus117','/min-works/device-session.js?v=63','/min-works/plus-icon-design-192.png','/min-works/plus-icon-design-512.png'];
+self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS.map(asset=>new Request(asset,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith('min-works-plus-standalone-')&&key!==CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',event=>{
   const url=new URL(event.request.url);
   if(event.request.method!=='GET'||url.origin!==self.location.origin)return;
   event.respondWith((async()=>{
-    try{const response=await fetch(event.request);if(response.ok){const cache=await caches.open(CACHE);cache.put(event.request,response.clone())}return response}
+    try{const response=await fetch(event.request,event.request.mode==='navigate'?{cache:'no-cache'}:undefined);if(response.ok){const cache=await caches.open(CACHE);cache.put(event.request,response.clone())}return response}
     catch(error){const cached=await caches.match(event.request,{ignoreSearch:event.request.mode==='navigate'});if(cached)return cached;if(event.request.mode==='navigate')return caches.match('/min-works-plus/');throw error}
   })());
 });
