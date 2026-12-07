@@ -1,0 +1,23 @@
+name: 본판과 버전 맞는지 검사
+on:
+  push:
+  pull_request:
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: plus
+      - uses: actions/checkout@v4
+        with:
+          repository: forjaejun1-ui/min-works
+          path: min-works
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: sw.js 문법 검사
+        run: node --check plus/sw.js
+      - name: 본판 파일 버전(?v=)과 맞는지 검사
+        run: |
+          if [ -f min-works/tools/check-versions.mjs ]; then node min-works/tools/check-versions.mjs plus; else echo "본판에 검사 도구가 아직 없어 건너뜁니다."; fi
